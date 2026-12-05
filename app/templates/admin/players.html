@@ -1,0 +1,29 @@
+{% extends "admin/base.html" %}
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 mb-0">Состав</h1>
+  <a class="btn btn-accent btn-sm" href="{{ url_for('admin.player_form') }}">+ Добавить</a>
+</div>
+<div class="card app-card"><div class="table-responsive"><table class="table table-dark-table mb-0 align-middle">
+  <thead><tr><th>Ник</th><th>Имя</th><th>Роль</th><th>FACEIT</th><th>В составе</th><th>На замене</th><th></th></tr></thead>
+  <tbody>
+  {% for item in items %}
+    <tr>
+      <td class="fw-semibold">{% if item.avatar_url %}<img src="{{ item.avatar_url }}" class="admin-avatar" alt="">{% endif %}{{ item.nickname }}</td>
+      <td>{{ item.real_name or '—' }}</td>
+      <td>{{ item.role or '—' }}</td>
+      <td class="small">{{ item.faceit_nickname or '—' }}</td>
+      <td>{{ 'да' if item.active else 'нет' }}</td>
+      <td>{% if item.on_bench %}<span class="badge bg-accent-soft">на замене</span>{% else %}—{% endif %}</td>
+      <td class="text-end text-nowrap">
+        <a class="btn btn-sm btn-outline-light" href="{{ url_for('admin.player_form', id=item.id) }}">Изм.</a>
+        <form class="d-inline" method="post" action="{{ url_for('admin.player_delete', id=item.id) }}" onsubmit="return confirm('Удалить?')">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm btn-outline-danger" type="submit">Удал.</button>
+        </form>
+      </td>
+    </tr>
+  {% else %}<tr><td colspan="7" class="text-secondary py-3">Игроков нет.</td></tr>{% endfor %}
+  </tbody>
+</table></div></div>
+{% endblock %}

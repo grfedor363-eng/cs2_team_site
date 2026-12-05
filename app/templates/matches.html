@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h3 mb-4">Матчи</h1>
+<div class="row g-4">
+  <div class="col-lg-6">
+    <h2 class="h5 section-title">Предстоящие</h2>
+    {% for match in upcoming %}
+    <div class="card app-card mb-3"><div class="card-body">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="small text-accent fw-semibold">{{ match.start_at.strftime('%d.%m.%Y %H:%M') }}</div>
+          <h3 class="h5 mt-1 mb-1">vs {{ match.opponent }}</h3>
+          <div class="text-secondary small">{{ match.tournament or 'Fastcup' }} · {{ match.match_format }}</div>
+        </div>
+        <span class="badge bg-accent">{{ match.match_format }}</span>
+      </div>
+      {% if match.map_pool %}<div class="mt-2 small">Карты: {{ match.map_pool }}</div>{% endif %}
+      {% if match.notes %}<div class="mt-2 text-secondary small">{{ match.notes }}</div>{% endif %}
+      {% if match.fastcup_url %}
+      <a class="btn btn-sm btn-outline-light mt-3" href="{{ match.fastcup_url }}" target="_blank" rel="noopener">Матч на Fastcup ↗</a>
+      {% endif %}
+    </div></div>
+    {% else %}
+    <div class="card app-card"><div class="card-body text-secondary">Предстоящих матчей нет.</div></div>
+    {% endfor %}
+  </div>
+  <div class="col-lg-6">
+    <h2 class="h5 section-title">Прошедшие</h2>
+    {% for match in past %}
+    <div class="card app-card mb-3"><div class="card-body">
+      <div class="d-flex justify-content-between">
+        <div>
+          <div class="small text-secondary">{{ match.start_at.strftime('%d.%m.%Y') }}</div>
+          <div class="fw-semibold mt-1">
+            <a class="link-accent text-decoration-none" href="{{ url_for('public.match_detail', id=match.id) }}">vs {{ match.opponent }}</a>
+          </div>
+          <div class="text-secondary small">{{ match.tournament or 'Fastcup' }} · {{ match.map_pool or '' }}</div>
+        </div>
+        <div class="h4 text-accent mb-0">{{ match.score or '—' }}</div>
+      </div>
+    </div></div>
+    {% else %}
+    <div class="card app-card"><div class="card-body text-secondary">Прошедших матчей нет.</div></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

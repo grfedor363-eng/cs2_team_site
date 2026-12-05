@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-end mb-4">
+  <div><h1 class="h3 mb-1">Форма игроков</h1><div class="text-secondary small">Данные FACEIT: ELO, K/D, winrate и последние матчи</div></div>
+</div>
+{% if fastcup_totals %}
+<div class="card app-card mb-4"><div class="card-body">
+  <h2 class="h5 section-title">Статистика в матчах FASTCUP</h2>
+  <div class="table-responsive"><table class="table table-dark-table mb-0">
+    <thead><tr><th>Игрок</th><th>Матчей</th><th>K — D — A</th><th>K/D</th></tr></thead>
+    <tbody>
+      {% for nickname, totals in fastcup_totals.items() %}
+      <tr>
+        <td class="fw-semibold">{{ nickname }}</td>
+        <td>{{ totals.matches }}</td>
+        <td>{{ totals.kills }} — {{ totals.deaths }} — {{ totals.assists }}</td>
+        <td class="text-accent fw-bold">{{ totals.kd }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</div></div>
+{% endif %}
+
+<div class="card app-card"><div class="table-responsive">
+  <table class="table table-dark-table align-middle mb-0">
+    <thead><tr>
+      <th>Игрок</th><th>ELO</th><th>K/D</th><th>Winrate</th><th>Матчей</th><th>Форма (последние)</th><th>Обновлено</th>
+    </tr></thead>
+    <tbody>
+      {% for player in players %}
+      {% set record = stats.get(player.id) %}
+      <tr>
+        <td class="fw-semibold">
+          {{ player.nickname }}
+          {% if player.role %}<span class="text-secondary small">· {{ player.role }}</span>{% endif %}
+          {% if player.on_bench %}<span class="badge bg-secondary">на замене</span>{% endif %}
+        </td>
+        <td class="text-accent fw-bold">{{ record.elo if record and record.elo else '—' }}</td>
+        <td>{{ record.kd if record and record.kd else '—' }}</td>
+        <td>{{ (record.winrate|round(1))|string + '%' if record and record.winrate is not none else '—' }}</td>
+        <td>{{ record.matches if record and record.matches else '—' }}</td>
+        <td>
+          {% if record and record.get_recent() %}
+          <div class="form-bar">
+            {% for item in record.get_recent() %}
+            <span class="form-cell {{ 'win' if item.get('result') == 'W' else ('lose' if item.get('result') == 'L' else '') }}">{{ item.get('result', '?') }}</span>
+            {% endfor %}
+          </div>
+          {% else %}<span class="text-secondary">—</span>{% endif %}
+        </td>
+        <td class="small text-secondary">
+          {% if record and record.updated_at %}{{ record.updated_at.strftime('%d.%m %H:%M') }}{% else %}—{% endif %}
+          {% if record and record.source == 'manual' %}<span class="badge bg-secondary">вручную</span>{% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="text-secondary py-4">Игроков пока нет.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% endblock %}

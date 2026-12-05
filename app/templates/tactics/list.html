@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div><h1 class="h3 mb-1">Тактики</h1><div class="text-secondary small">Раздел только для команды</div></div>
+  <a class="btn btn-accent" href="{{ url_for('public.tactic_new') }}">+ Новая тактика</a>
+</div>
+
+<form class="row g-2 mb-4 filter-bar" method="get">
+  <div class="col-auto">
+    <select class="form-select form-select-sm" name="map_id" onchange="this.form.submit()">
+      <option value="">Все карты</option>
+      {% for map in maps %}
+      <option value="{{ map.id }}" {{ 'selected' if selected_map == map.id }}>{{ map.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-auto">
+    <select class="form-select form-select-sm" name="side" onchange="this.form.submit()">
+      <option value="">Все стороны</option>
+      <option value="CT" {{ 'selected' if selected_side == 'CT' }}>CT</option>
+      <option value="T" {{ 'selected' if selected_side == 'T' }}>T</option>
+    </select>
+  </div>
+  <noscript><div class="col-auto"><button class="btn btn-sm btn-outline-light" type="submit">Применить</button></div></noscript>
+</form>
+
+<div class="row g-4">
+  {% for tactic in tactics %}
+  <div class="col-md-6 col-xl-4">
+    <div class="card app-card h-100 overflow-hidden">
+      <div class="tactic-thumb" style="background-image:url({{ url_for('static', filename=tactic.game_map.image_file) if tactic.game_map.image_file else url_for('static', filename='css/placeholder.svg') }})">
+        <span class="badge bg-accent">{{ tactic.side }}</span>
+      </div>
+      <div class="card-body">
+        <h2 class="h5">{{ tactic.title }}</h2>
+        <div class="text-secondary small mb-2">{{ tactic.game_map.name }} · {{ tactic.author or '—' }}</div>
+        {% if tactic.description %}<p class="small text-secondary">{{ tactic.description|truncate(140) }}</p>{% endif %}
+        {% set assignments = tactic.get_assignments() %}
+        {% if assignments %}
+        <div class="small mt-2">
+          <div class="text-secondary mb-1">Кто что делает:</div>
+          {% for item in assignments[:3] %}
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <span class="assignment-dot" style="background:{{ item.color or '#ff6b35' }}"></span>
+            <span>{{ item.player or '—' }}{% if item.role %} · {{ item.role }}{% endif %}</span>
+          </div>
+          {% endfor %}
+          {% if assignments|length > 3 %}<div class="text-secondary">и ещё {{ assignments|length - 3 }}</div>{% endif %}
+        </div>
+        {% endif %}
+        <div class="d-flex gap-2 mt-3">
+          <a class="btn btn-sm btn-outline-light" href="{{ url_for('public.tactic_view', id=tactic.id) }}">Открыть</a>
+          <a class="btn btn-sm btn-outline-light" href="{{ url_for('public.tactic_edit', id=tactic.id) }}">Редактировать</a>
+          <form method="post" action="{{ url_for('public.tactic_delete', id=tactic.id) }}" onsubmit="return confirm('Удалить тактику?')">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-sm btn-outline-danger" type="submit">Удалить</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="col"><div class="card app-card"><div class="card-body text-secondary">Тактик нет. Добавьте первую.</div></div></div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="p-5 mb-4 rounded-4 app-hero">
+  <div class="row align-items-center">
+    <div class="col-lg-7">
+      <span class="eyebrow">КОМАНДА · CS2</span>
+      <h1 class="display-5 fw-bold mt-2">{{ team_name }}</h1>
+      <p class="lead text-secondary">Матчи, тактики и форма игроков — в одном месте.</p>
+      <div class="d-flex flex-wrap gap-2 mt-3">
+        <a class="btn btn-accent" href="{{ url_for('public.matches') }}">Расписание</a>
+        {% if current_user.is_authenticated %}
+        <a class="btn btn-outline-light" href="{{ url_for('public.tactics') }}">Тактики ({{ tactics_count }})</a>
+        {% else %}
+        <a class="btn btn-outline-light" href="{{ url_for('auth.login') }}">Войти для тактик</a>
+        {% endif %}
+      </div>
+    </div>
+    <div class="col-lg-5 mt-4 mt-lg-0">
+      {% if next_match %}
+      <div class="card app-card">
+        <div class="card-body">
+          <div class="d-flex justify-content-between">
+            <span class="badge bg-accent">БЛИЖАЙШИЙ МАТЧ</span>
+            <span class="small text-secondary">{{ next_match.match_format }}</span>
+          </div>
+          <h2 class="h4 mt-3 mb-1">vs {{ next_match.opponent }}</h2>
+          <div class="text-secondary small">{{ next_match.tournament or 'Fastcup' }}</div>
+          <div class="countdown mt-3" id="countdown" data-start="{{ next_match.start_at.isoformat() }}"></div>
+          {% if next_match.fastcup_url %}
+          <a class="btn btn-sm btn-outline-light mt-3" href="{{ next_match.fastcup_url }}" target="_blank" rel="noopener">Страница на Fastcup ↗</a>
+          {% endif %}
+        </div>
+      </div>
+      {% else %}
+      <div class="card app-card"><div class="card-body text-secondary">Предстоящих матчей пока нет.</div></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-4">
+    <div class="card app-card h-100"><div class="card-body">
+      <div class="stat-label">Средний ELO команды</div>
+      <div class="stat-value">{{ avg_elo or '—' }}</div>
+      <div class="stat-hint">по последним сохранённым данным FACEIT</div>
+    </div></div>
+  </div>
+  <div class="col-md-4">
+    <div class="card app-card h-100"><div class="card-body">
+      <div class="stat-label">Игроков в составе</div>
+      <div class="stat-value">{{ players|length }}</div>
+      <div class="stat-hint"><a href="{{ url_for('public.roster') }}" class="link-accent">смотреть состав →</a></div>
+    </div></div>
+  </div>
+  <div class="col-md-4">
+    <div class="card app-card h-100"><div class="card-body">
+      <div class="stat-label">Тактик в базе</div>
+      <div class="stat-value">{{ tactics_count }}</div>
+      <div class="stat-hint">доступны после входа</div>
+    </div></div>
+  </div>
+</div>
+
+<div class="row g-4 mt-1">
+  <div class="col-lg-6">
+    <h2 class="h5 section-title">Последние результаты</h2>
+    <div class="card app-card"><div class="card-body">
+      {% for match in latest %}
+      <div class="d-flex justify-content-between border-bottom border-secondary border-opacity-25 py-2">
+        <a class="link-accent text-decoration-none" href="{{ url_for('public.match_detail', id=match.id) }}">vs {{ match.opponent }}</a>
+        <span class="fw-bold text-accent">{{ match.score or '—' }}</span>
+      </div>
+      {% else %}
+      <div class="text-secondary">Результатов пока нет.</div>
+      {% endfor %}
+    </div></div>
+  </div>
+  <div class="col-lg-6">
+    <h2 class="h5 section-title">Ближайшие матчи</h2>
+    <div class="card app-card"><div class="card-body">
+      {% for match in upcoming[:4] %}
+      <div class="d-flex justify-content-between border-bottom border-secondary border-opacity-25 py-2">
+        <span>vs {{ match.opponent }}</span>
+        <span class="text-secondary small">{{ match.start_at.strftime('%d.%m %H:%M') }}</span>
+      </div>
+      {% else %}
+      <div class="text-secondary">Матчей пока нет.</div>
+      {% endfor %}
+    </div></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  const el = document.getElementById('countdown');
+  if (!el) return;
+  const target = new Date(el.dataset.start.replace(' ', 'T')).getTime();
+  function tick() {
+    const delta = target - Date.now();
+    if (delta <= 0) { el.textContent = 'Матч начался'; return; }
+    const d = Math.floor(delta / 86400000);
+    const h = Math.floor((delta % 86400000) / 3600000);
+    const m = Math.floor((delta % 3600000) / 60000);
+    el.textContent = `${d} д ${h} ч ${m} мин`;
+  }
+  tick();
+  setInterval(tick, 30000);
+})();
+</script>
+{% endblock %}

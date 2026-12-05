@@ -1,0 +1,11 @@
+{% extends "admin/base.html" %}
+{% block admin_content %}
+<h1 class="h3 mb-4">Админка</h1>
+<div class="row g-4">
+  {% for label, count, endpoint in [('Матчи', matches, 'admin.matches'), ('Игроки', players, 'admin.players'), ('Карты', maps, 'admin.maps'), ('Тактики', tactics, 'public.tactics'), ('Пользователи', users, 'admin.users')] %}
+  <div class="col-md-4"><a class="card app-card text-decoration-none d-block" href="{{ url_for(endpoint) }}"><div class="card-body">
+    <div class="stat-label">{{ label }}</div><div class="stat-value">{{ count }}</div>
+  </div></a></div>
+  {% endfor %}
+</div>
+{% endblock %}

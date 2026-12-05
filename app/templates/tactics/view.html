@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 mb-1">{{ tactic.title }}</h1>
+    <div class="text-secondary small">{{ tactic.game_map.name }} · сторона {{ tactic.side }} · {{ tactic.author or '—' }} · {{ tactic.updated_at.strftime('%d.%m.%Y') }}</div>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-sm btn-outline-light" href="{{ url_for('public.tactics') }}">К списку</a>
+    <a class="btn btn-sm btn-accent" href="{{ url_for('public.tactic_edit', id=tactic.id) }}">Редактировать</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card app-card p-2">
+      <canvas id="tacticCanvas" width="1024" height="1024" class="tactic-canvas"></canvas>
+    </div>
+    <div class="mt-2 small text-secondary">Карта: {{ tactic.game_map.name }} · подложку можно заменить в админке</div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card app-card mb-3"><div class="card-body">
+      <h2 class="h5 mb-3">Кто что делает</h2>
+      {% for item in tactic.get_assignments() %}
+      <div class="assignment-card">
+        <div class="d-flex align-items-center gap-2">
+          <span class="assignment-dot" style="background:{{ item.color or '#ff6b35' }}"></span>
+          <strong>{{ item.player or '—' }}</strong>
+          {% if item.role %}<span class="badge bg-accent-soft">{{ item.role }}</span>{% endif %}
+        </div>
+        {% if item.task %}<div class="small text-secondary mt-2 description-block">{{ item.task }}</div>{% endif %}
+      </div>
+      {% else %}
+      <div class="text-secondary small">Задания ещё не заполнены. Нажмите «Редактировать» и добавьте, кто что делает.</div>
+      {% endfor %}
+    </div></div>
+    {% if tactic.description %}
+    <div class="card app-card"><div class="card-body">
+      <h2 class="h6 text-secondary text-uppercase">Описание / тайминги</h2>
+      <div class="small description-block mt-2">{{ tactic.description }}</div>
+    </div></div>
+    {% endif %}
+  </div>
+</div>
+<script type="application/json" id="shapesData">{{ tactic.get_shapes()|tojson }}</script>
+{% endblock %}
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/tactics.js') }}"></script>
+<script>
+  const shapes = JSON.parse(document.getElementById('shapesData').textContent);
+  new TacticCanvas(document.getElementById('tacticCanvas'), {
+    shapes: shapes,
+    background: "{{ url_for('static', filename=tactic.game_map.image_file) if tactic.game_map.image_file else '' }}",
+    readonly: true
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "admin/base.html" %}
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 mb-0">Матчи</h1>
+  <a class="btn btn-accent btn-sm" href="{{ url_for('admin.match_form') }}">+ Добавить</a>
+</div>
+<div class="card app-card"><div class="table-responsive"><table class="table table-dark-table mb-0 align-middle">
+  <thead><tr><th>Дата</th><th>Соперник</th><th>Турнир</th><th>Формат</th><th>Статус</th><th>Счёт</th><th></th></tr></thead>
+  <tbody>
+  {% for item in items %}
+    <tr>
+      <td class="small">{{ item.start_at.strftime('%d.%m.%Y %H:%M') }}</td>
+      <td class="fw-semibold">{{ item.opponent }}</td>
+      <td class="small">{{ item.tournament or '—' }}</td>
+      <td>{{ item.match_format }}</td>
+      <td><span class="badge bg-secondary">{{ item.status }}</span></td>
+      <td>{{ item.score or '—' }}</td>
+      <td class="text-end text-nowrap">
+        <a class="btn btn-sm btn-outline-light" href="{{ url_for('admin.match_form', id=item.id) }}">Изм.</a>
+        <form class="d-inline" method="post" action="{{ url_for('admin.match_delete', id=item.id) }}" onsubmit="return confirm('Удалить?')">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm btn-outline-danger" type="submit">Удал.</button>
+        </form>
+      </td>
+    </tr>
+  {% else %}<tr><td colspan="7" class="text-secondary py-3">Матчей нет.</td></tr>{% endfor %}
+  </tbody>
+</table></div></div>
+{% endblock %}

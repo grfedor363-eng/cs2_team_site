@@ -1,0 +1,35 @@
+{% extends "admin/base.html" %}
+{% block admin_content %}
+<div class="row justify-content-center"><div class="col-lg-7">
+  <div class="card app-card"><div class="card-body p-4">
+    <h1 class="h4 mb-4">{{ title }}</h1>
+    <form method="post" enctype="multipart/form-data">
+      {{ form.hidden_tag() }}
+      {% for field in form %}
+        {% if field.type not in ['CSRFTokenField', 'HiddenField', 'SubmitField'] %}
+        <div class="mb-3 {% if field.type == 'BooleanField' %}form-check{% endif %}">
+          {% if field.type == 'BooleanField' %}
+            {{ field(class="form-check-input") }}
+            {{ field.label(class="form-check-label") }}
+          {% else %}
+            {{ field.label(class="form-label") }}
+          {% endif %}
+          {% if field.type != 'BooleanField' %}
+            {% if field.type == 'SelectField' %}
+              {{ field(class="form-select") }}
+            {% elif field.type == 'TextAreaField' %}
+              {{ field(class="form-control", rows="4") }}
+            {% else %}
+              {{ field(class="form-control") }}
+            {% endif %}
+          {% endif %}
+          {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+        </div>
+        {% endif %}
+      {% endfor %}
+      {% for field in form if field.type == 'SubmitField' %}{{ field(class="btn btn-accent") }}{% endfor %}
+      <a class="btn btn-outline-light" href="{{ back }}">Отмена</a>
+    </form>
+  </div></div>
+</div></div>
+{% endblock %}

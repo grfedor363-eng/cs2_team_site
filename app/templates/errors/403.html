@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-6">
+  <div class="card app-card"><div class="card-body p-5 text-center">
+    <div class="display-4 text-accent">403</div>
+    <h1 class="h4 mt-3">Нет доступа</h1>
+    <p class="text-secondary">Этот раздел доступен только команде.</p>
+    <a class="btn btn-accent" href="{{ url_for('public.home') }}">На главную</a>
+  </div></div>
+</div></div>
+{% endblock %}

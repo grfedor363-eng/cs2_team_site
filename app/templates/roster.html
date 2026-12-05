@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h3 mb-4">Состав</h1>
+<div class="row g-4">
+  {% for player in players %}
+  {% set record = stats.get(player.id) %}
+  <div class="col-md-6 col-xl-4">
+    <div class="card app-card h-100"><div class="card-body d-flex gap-3">
+      <div class="avatar">
+        {% if player.avatar_url %}<img src="{{ player.avatar_url }}" alt="{{ player.nickname }}">
+        {% elif record and record.avatar_url %}<img src="{{ record.avatar_url }}" alt="{{ player.nickname }}">
+        {% else %}{{ player.nickname[:1]|upper }}{% endif %}
+      </div>
+      <div class="flex-grow-1">
+        <div class="d-flex justify-content-between">
+          <h2 class="h5 mb-0">{{ player.nickname }}</h2>
+          {% if player.role %}<span class="badge bg-accent-soft">{{ player.role }}</span>{% endif %}
+          {% if player.on_bench %}<span class="badge bg-secondary">на замене</span>{% endif %}
+        </div>
+        {% if player.real_name %}<div class="text-secondary small">{{ player.real_name }}</div>{% endif %}
+        <div class="mt-3 small">
+          <span class="stat-inline">ELO <b>{{ record.elo if record and record.elo else '—' }}</b></span>
+          <span class="stat-inline">K/D <b>{{ record.kd if record and record.kd else '—' }}</b></span>
+        </div>
+        <div class="mt-3 d-flex gap-2">
+          {% if player.faceit_nickname %}
+          <a class="small link-accent" href="https://www.faceit.com/en/players/{{ player.faceit_nickname }}" target="_blank" rel="noopener">FACEIT ↗</a>
+          {% endif %}
+          {% if player.steam_url %}
+          <a class="small link-accent" href="{{ player.steam_url }}" target="_blank" rel="noopener">Steam ↗</a>
+          {% endif %}
+        </div>
+      </div>
+    </div></div>
+  </div>
+  {% else %}
+  <div class="col"><div class="card app-card"><div class="card-body text-secondary">Состав пока пуст — добавьте игроков в админке.</div></div></div>
+  {% endfor %}
+</div>
+{% endblock %}
